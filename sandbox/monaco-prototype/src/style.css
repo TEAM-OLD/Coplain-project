@@ -1,0 +1,57 @@
+:root {
+  font-family: Inter, "Malgun Gothic", system-ui, sans-serif;
+  color: #172d2b;
+  background: #f4f6f5;
+  font-synthesis: none;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+.topbar {
+  display: flex;
+  align-items: baseline;
+  gap: 18px;
+  padding: 19px max(5vw, calc((100vw - 1240px) / 2));
+  background: white;
+  border-bottom: 1px solid #d7dfdc;
+}
+.brand { font-size: 24px; font-weight: 750; letter-spacing: -1px; }
+.project-name, .filebar span, .intro { color: #4d635f; }
+.project-name, .filebar span { font-size: 14px; }
+main { width: min(90%, 1240px); margin: 48px auto; }
+h1 { margin: 0; font-size: clamp(28px, 3vw, 40px); letter-spacing: -1.6px; }
+.intro { margin: 10px 0 28px; line-height: 1.6; }
+.workspace { display: grid; grid-template-columns: minmax(0, 1fr) 302px; gap: 20px; align-items: start; }
+.panel { min-width: 0; background: white; border: 1px solid #ccd7d2; border-radius: 10px; overflow: hidden; }
+.filebar { padding: 17px 21px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #dce3df; }
+.filebar h2, pre { font-family: Consolas, "Liberation Mono", monospace; }
+.filebar h2 { font-size: 16px; }
+h2, h3 { margin: 0; }
+h2 { font-size: 19px; }
+h3 { font-size: 14px; }
+.settings { padding: 24px; }
+.fields { display: flex; gap: 12px; margin: 22px 0 14px; }
+label { flex: 1; min-width: 0; font-weight: 600; font-size: 14px; }
+input, button { font: inherit; }
+input { width: 100%; padding: 10px; margin-top: 7px; border: 1px solid #a9b9b4; border-radius: 5px; }
+button { width: 100%; padding: 11px; border: 0; border-radius: 5px; background: #14594e; color: white; font-weight: 650; cursor: pointer; }
+button:hover:enabled { background: #104b41; }
+button:disabled { opacity: .55; cursor: wait; }
+input:focus-visible, button:focus-visible { outline: 2px solid #237c6d; outline-offset: 2px; }
+.error { color: #9e3328; font-size: 14px; line-height: 1.5; }
+.payload { margin-top: 24px; padding-top: 20px; border-top: 1px solid #dce3df; }
+pre { margin: 10px 0 0; padding: 12px; background: #f3f6f4; border-radius: 5px; font-size: 13px; line-height: 1.7; overflow-x: auto; }
+.monaco-editor .reference-line { background: #ffebac; border-left: 3px solid #9a6410; }
+@media (max-width: 760px) {
+  main { margin-top: 28px; }
+  .workspace { grid-template-columns: 1fr; }
+}
+.file-tabs { display: flex; gap: 5px; flex-wrap: wrap; }
+.file-tabs button, .mode { width: auto; padding: 7px 10px; font-size: 14px; }
+.file-tabs button { background: white; color: #294a44; }
+.file-tabs button[aria-pressed="true"], .file-tabs button:hover:enabled { background: #dcece5; }
+form > label { display: block; margin-top: 16px; }
+select { width: 100%; margin-top: 7px; padding: 9px; font: inherit; }
+.format-picker { margin-bottom: 18px; }
+.language-picker, .language-picker label { display: flex; gap: 10px; align-items: center; }
+.language-picker { gap: 20px; }
+.language-picker select { width: auto; margin: 0; }
