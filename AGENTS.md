@@ -57,7 +57,7 @@ Coplain은 코딩테스트 구술면접 연습 서비스다. 사용자가 서비
 | `frontend/` | React 앱 |
 | `prompts/` | LLM 프롬프트 파일 (Lead 소유) |
 | `eval/` | 평가셋 |
-| `problems/` | 문제 초기 데이터 |
+| `problems/` | 문제 데이터 원본 (`catalog.json`) |
 | `docs/api/` | OpenAPI 명세, SSE 이벤트 명세 |
 | `docs/decisions/` | 설계 결정 기록 |
 | `infra/` | Nginx 설정, 배포용 compose |
