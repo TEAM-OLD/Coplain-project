@@ -19,8 +19,10 @@
 
 ## 명령어
 
-골격 생성 후 채운다.
+`frontend/` 디렉터리에서 실행한다.
 
-- 개발 서버:
-- 빌드:
-- 린트:
+- 의존성 설치: `npm ci`
+- 개발 서버: `npm run dev`
+- 빌드: `npm run build`
+- 린트: `npm run lint`
+- 빌드 결과 미리보기: `npm run preview`
