@@ -45,7 +45,7 @@
     "id": 3,
     "title": "매장별 주문 매출 집계 API",
     "format": "ASSIGNMENT",
-    "difficulty": "BASIC",
+    "difficulty": "STANDARD",
     "details": {
       "description": "여러 매장을 운영하는 카페 본사에서 마감 보고서를 만들려고 합니다. 주문 목록을 받아 매장별 결제 건수와 매출 합계를 반환하는 POST /reports/store-sales API를 구현하세요. 취소된 주문은 집계에서 제외하고, 결제 완료 주문이 없는 매장은 결과에 포함하지 않습니다. HTTP 요청 처리와 매출 집계 로직을 분리하고, 집계 결과를 확인하는 테스트를 함께 작성하세요.",
       "constraints": [
