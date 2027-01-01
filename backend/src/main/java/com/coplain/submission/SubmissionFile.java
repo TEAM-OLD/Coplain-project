@@ -2,7 +2,8 @@ package com.coplain.submission;
 
 import java.util.Objects;
 
-public record SubmissionFile(String path, String content) {
+// 지원하지 않는 파일은 language를 null로 두고 원본만 보관한다.
+public record SubmissionFile(String path, Language language, String content) {
 
     public SubmissionFile {
         // 면접에서 같은 파일을 참조할 수 있도록 OS와 무관하게 '/'로 구분한 상대경로를 사용한다.
