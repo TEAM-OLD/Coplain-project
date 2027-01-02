@@ -14,8 +14,11 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.util.unit.DataSize;
 
 class SubmissionTests {
+
+    private final SubmissionFactory factory = new SubmissionFactory(DataSize.ofKilobytes(100));
 
     private static final Instant STARTED_AT = Instant.parse("2026-12-27T05:30:00Z");
     private static final Instant SUBMITTED_AT = Instant.parse("2026-12-27T06:00:00Z");
@@ -121,7 +124,7 @@ class SubmissionTests {
         SubmissionFile config = new SubmissionFile("config.json", null, "{}");
         List<SubmissionFile> files = List.of(MAIN, config, helper);
 
-        Submission submission = Submission.forProblem(1, problem, 3, STARTED_AT, SUBMITTED_AT, true, files);
+        Submission submission = factory.forProblem(1, problem, 3, STARTED_AT, SUBMITTED_AT, true, files);
 
         assertEquals(problem.id(), submission.problemId());
         assertEquals(files, submission.files());
@@ -133,8 +136,48 @@ class SubmissionTests {
         Problem problem = problem(Problem.Format.ALGORITHM, Problem.Difficulty.BASIC);
         SubmissionFile helper = new SubmissionFile("Helper.java", Language.JAVA, "class Helper {}");
 
-        assertThrows(IllegalArgumentException.class, () -> Submission.forProblem(
+        assertThrows(IllegalArgumentException.class, () -> factory.forProblem(
                 1, problem, 3, STARTED_AT, SUBMITTED_AT, true, List.of(MAIN, helper)));
+    }
+
+    @Test
+    void rejectsUnsupportedAlgorithmFile() {
+        Problem problem = problem(Problem.Format.ALGORITHM, Problem.Difficulty.BASIC);
+        SubmissionFile config = new SubmissionFile("config.json", null, "{}");
+
+        assertThrows(IllegalArgumentException.class, () -> factory.forProblem(
+                1, problem, 3, STARTED_AT, SUBMITTED_AT, false, List.of(config)));
+    }
+
+    @Test
+    void checksAlgorithmFileSizeInUtf8BytesIncludingTheBoundary() {
+        Problem problem = problem(Problem.Format.ALGORITHM, Problem.Difficulty.STANDARD);
+        String source = "가".repeat(34133) + "a"; // UTF-8로 102,400바이트
+        SubmissionFile exact = new SubmissionFile("main.py", Language.PYTHON, source);
+        SubmissionFile over = new SubmissionFile("main.py", Language.PYTHON, source + "b");
+
+        assertEquals(List.of(exact), factory.forProblem(
+                1, problem, 3, STARTED_AT, SUBMITTED_AT, true, List.of(exact)).files());
+        assertThrows(IllegalArgumentException.class, () -> factory.forProblem(
+                1, problem, 3, STARTED_AT, SUBMITTED_AT, true, List.of(over)));
+    }
+
+    @Test
+    void usesConfiguredSizeOnlyForAlgorithmProblems() {
+        SubmissionFactory small = new SubmissionFactory(DataSize.ofBytes(1));
+        assertThrows(IllegalArgumentException.class, () -> small.forProblem(
+                1, problem(Problem.Format.ALGORITHM, Problem.Difficulty.BASIC), 3,
+                STARTED_AT, SUBMITTED_AT, false, List.of(MAIN)));
+        Submission assignment = small.forProblem(1, problem(Problem.Format.ASSIGNMENT, Problem.Difficulty.BASIC),
+                3, STARTED_AT, SUBMITTED_AT, false, List.of(MAIN));
+
+        assertEquals(List.of(MAIN), assignment.files());
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {0, -1})
+    void rejectsNonPositiveFileSizeLimits(int bytes) {
+        assertThrows(IllegalArgumentException.class, () -> new SubmissionFactory(DataSize.ofBytes(bytes)));
     }
 
     @ParameterizedTest
@@ -145,7 +188,7 @@ class SubmissionTests {
             "ASSIGNMENT, STANDARD, 3600"
     })
     void appliesLimitByDifficultyRegardlessOfFormat(Problem.Format format, Problem.Difficulty difficulty, int seconds) {
-        Submission submission = Submission.forProblem(
+        Submission submission = factory.forProblem(
                 1, problem(format, difficulty), 3, STARTED_AT, SUBMITTED_AT, true, List.of(MAIN));
 
         assertEquals(seconds, submission.timeLimitSeconds());
@@ -154,7 +197,7 @@ class SubmissionTests {
     @Test
     void allowsDisablingTimeLimit() {
         Problem problem = problem(Problem.Format.ALGORITHM, Problem.Difficulty.STANDARD);
-        Submission submission = Submission.forProblem(1, problem, 3, STARTED_AT, STARTED_AT, false, List.of(MAIN));
+        Submission submission = factory.forProblem(1, problem, 3, STARTED_AT, STARTED_AT, false, List.of(MAIN));
 
         assertNull(submission.timeLimitSeconds());
     }
